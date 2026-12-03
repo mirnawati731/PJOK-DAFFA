@@ -1,0 +1,857 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Petualangan Gerak Si Lincah - PJOK Kelas 1 SD</title>
+  <style>
+    :root {
+      --bg-sky: #e0f7fa;
+      --bg-grass: #e8f5e9;
+      --primary: #ff6f00;
+      --primary-dark: #e65100;
+      --secondary: #00897b;
+      --accent: #ffd54f;
+      --correct: #2e7d32;
+      --correct-bg: #c8e6c9;
+      --wrong: #c62828;
+      --wrong-bg: #ffcdd2;
+      --card: #ffffff;
+      --text: #263238;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: 'Comic Sans MS', 'Trebuchet MS', 'Segoe UI', sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-sky) 0%, #fffde7 55%, var(--bg-grass) 100%);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app-container {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border-radius: 28px;
+      border: 5px solid #ffb300;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .header {
+      background: linear-gradient(135deg, #ff8f00, #ff6f00);
+      color: white;
+      padding: 18px 22px;
+      text-align: center;
+      position: relative;
+    }
+
+    .header h1 {
+      margin: 0;
+      font-size: 1.65rem;
+      letter-spacing: 0.5px;
+      text-shadow: 2px 2px 0 rgba(0,0,0,0.15);
+    }
+
+    .header p {
+      margin: 4px 0 0;
+      font-size: 0.95rem;
+      opacity: 0.95;
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #fff8e1;
+      padding: 10px 20px;
+      border-bottom: 3px dashed #ffe082;
+      font-weight: bold;
+      font-size: 1rem;
+    }
+
+    .progress-wrap {
+      width: 100%;
+      height: 12px;
+      background: #eceff1;
+      border-radius: 99px;
+      overflow: hidden;
+      margin: 0 14px;
+      flex: 1;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #26a69a, #66bb6a);
+      transition: width 0.4s ease;
+    }
+
+    .content {
+      padding: 24px 22px 28px;
+      text-align: center;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeIn 0.35s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes bounceSlow {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-6deg); }
+      75% { transform: rotate(6deg); }
+    }
+
+    .hero-emoji {
+      font-size: 4.5rem;
+      margin: 8px 0;
+      display: inline-block;
+      animation: bounceSlow 1.8s infinite;
+    }
+
+    .category-badge {
+      display: inline-block;
+      background: #e0f2f1;
+      color: #00695c;
+      font-weight: bold;
+      padding: 6px 16px;
+      border-radius: 99px;
+      font-size: 0.9rem;
+      border: 2px solid #80cbc4;
+      margin-bottom: 10px;
+    }
+
+    .illustration-box {
+      background: #f1f8e9;
+      border: 3px solid #aed581;
+      border-radius: 22px;
+      padding: 14px;
+      margin: 10px auto 16px;
+      max-width: 440px;
+    }
+
+    .big-emoji {
+      font-size: 4.2rem;
+      line-height: 1.2;
+      display: block;
+      animation: wiggle 2s infinite;
+    }
+
+    .move-caption {
+      font-size: 0.92rem;
+      color: #33691e;
+      font-weight: bold;
+      margin-top: 6px;
+    }
+
+    .question-text {
+      font-size: 1.3rem;
+      font-weight: bold;
+      color: #1a237e;
+      margin: 12px 0 20px;
+      line-height: 1.45;
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-width: 560px;
+      margin: 0 auto;
+    }
+
+    .option-btn {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      width: 100%;
+      text-align: left;
+      padding: 14px 18px;
+      font-size: 1.1rem;
+      font-weight: bold;
+      border-radius: 18px;
+      border: 3px solid #90caf9;
+      background: #e3f2fd;
+      color: #0d47a1;
+      cursor: pointer;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      transform: scale(1.02);
+      background: #bbdefb;
+      border-color: #42a5f5;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      background: #1976d2;
+      color: white;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      flex-shrink: 0;
+      font-size: 1.1rem;
+    }
+
+    .option-btn.correct {
+      background: var(--correct-bg);
+      border-color: var(--correct);
+      color: var(--correct);
+    }
+
+    .option-btn.correct .option-letter {
+      background: var(--correct);
+    }
+
+    .option-btn.wrong {
+      background: var(--wrong-bg);
+      border-color: var(--wrong);
+      color: var(--wrong);
+    }
+
+    .option-btn.wrong .option-letter {
+      background: var(--wrong);
+    }
+
+    .feedback-box {
+      display: none;
+      margin: 20px auto 0;
+      max-width: 560px;
+      padding: 16px 18px;
+      border-radius: 18px;
+      font-size: 1.05rem;
+      line-height: 1.45;
+      text-align: left;
+    }
+
+    .feedback-box.show {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .feedback-box.is-correct {
+      background: #e8f5e9;
+      border: 3px solid #43a047;
+      color: #1b5e20;
+    }
+
+    .feedback-box.is-wrong {
+      background: #fff3e0;
+      border: 3px solid #fb8c00;
+      color: #e65100;
+    }
+
+    .feedback-title {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-bottom: 4px;
+    }
+
+    .btn-main {
+      background: linear-gradient(135deg, #43a047, #2e7d32);
+      color: white;
+      border: none;
+      padding: 14px 30px;
+      font-size: 1.2rem;
+      font-weight: bold;
+      border-radius: 99px;
+      cursor: pointer;
+      margin-top: 20px;
+      box-shadow: 0 5px 0 #1b5e20;
+      transition: transform 0.15s ease;
+    }
+
+    .btn-main:hover {
+      transform: translateY(-2px);
+    }
+
+    .btn-main:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #1b5e20;
+    }
+
+    .btn-secondary {
+      background: linear-gradient(135deg, #0288d1, #01579b);
+      box-shadow: 0 5px 0 #01579b;
+      margin-left: 8px;
+    }
+
+    .topic-pills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin: 16px 0;
+    }
+
+    .pill {
+      background: #fff8e1;
+      border: 2px solid #ffd54f;
+      padding: 6px 12px;
+      border-radius: 14px;
+      font-size: 0.9rem;
+      font-weight: bold;
+    }
+
+    .medal-card {
+      background: linear-gradient(135deg, #fffde7, #fff9c4);
+      border: 4px solid #fbc02d;
+      border-radius: 24px;
+      padding: 20px;
+      margin: 14px auto;
+      max-width: 540px;
+    }
+
+    .medal-icon {
+      font-size: 4.5rem;
+      display: block;
+      margin-bottom: 6px;
+    }
+
+    .score-big {
+      font-size: 2.2rem;
+      font-weight: bold;
+      color: #e65100;
+      margin: 6px 0;
+    }
+
+    .summary-box {
+      background: #e0f7fa;
+      border: 3px solid #4dd0e1;
+      border-radius: 18px;
+      padding: 16px 18px;
+      margin: 16px auto;
+      max-width: 540px;
+      text-align: left;
+      font-size: 1.02rem;
+      line-height: 1.55;
+      color: #004d40;
+    }
+
+    .review-list {
+      text-align: left;
+      max-width: 540px;
+      margin: 16px auto 0;
+      display: none;
+    }
+
+    .review-item {
+      background: #fafafa;
+      border: 2px solid #cfd8dc;
+      border-radius: 14px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+      font-size: 0.95rem;
+    }
+
+    .sound-toggle {
+      position: absolute;
+      right: 14px;
+      top: 14px;
+      background: rgba(255,255,255,0.25);
+      border: 2px solid white;
+      color: white;
+      border-radius: 50%;
+      width: 38px;
+      height: 38px;
+      font-size: 1.1rem;
+      cursor: pointer;
+    }
+
+    #confetti-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+
+<canvas id="confetti-canvas"></canvas>
+
+<div class="app-container">
+  <div class="header">
+    <button class="sound-toggle" id="soundBtn" title="Suara Efek">🔊</button>
+    <h1>🏃‍♂️ Petualangan Gerak Si Lincah 🤸‍♀️</h1>
+    <p>Kuis Interaktif PJOK Kelas 1 SD</p>
+  </div>
+
+  <div class="status-bar" id="statusBar" style="display:none;">
+    <span id="qCounter">Soal 1/10</span>
+    <div class="progress-wrap">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
+    <span id="starCounter">⭐ 0</span>
+  </div>
+
+  <div class="content">
+    <!-- LAYAR MULAI -->
+    <div class="screen active" id="startScreen">
+      <div class="hero-emoji">🏅🏃‍♂️⚽</div>
+      <h2>Halo Anak Hebat Kelas 1!</h2>
+      <p style="font-size: 1.08rem; line-height: 1.5; max-width: 520px; margin: 0 auto;">
+        Ayo bermain sambil bergerak bersama Kakak Guru PJOK! Ada <b>10 tantangan seru</b> untuk mengumpulkan <b>10 Bintang ⭐</b> dan meraih Medali Juara!
+      </p>
+
+      <div class="topic-pills">
+        <span class="pill">🏃 Gerak Lokomotor</span>
+        <span class="pill">🤸 Gerak Non-Lokomotor</span>
+        <span class="pill">⚽ Gerak Manipulatif</span>
+        <span class="pill">🦵 Bagian Tubuh</span>
+        <span class="pill">🛡️ Keselamatan</span>
+      </div>
+
+      <p style="font-size: 0.95rem; color: #546e7a;">
+        Pastikan di sekitarmu aman untuk bergerak ya! Siap?
+      </p>
+      <button class="btn-main" onclick="startQuiz()">Mulai Petualangan! 🚀</button>
+    </div>
+
+    <!-- LAYAR KUIS -->
+    <div class="screen" id="quizScreen">
+      <div class="category-badge" id="categoryBadge">Tebak Gerakan</div>
+
+      <div class="illustration-box">
+        <span class="big-emoji" id="questionEmoji">🏃‍♂️💨</span>
+        <div class="move-caption" id="moveCaption">Berlari berpindah tempat</div>
+      </div>
+
+      <div class="question-text" id="questionText">Pertanyaan muncul di sini</div>
+
+      <div class="options-grid" id="optionsContainer"></div>
+
+      <div class="feedback-box" id="feedbackBox">
+        <div class="feedback-title" id="feedbackTitle"></div>
+        <div id="feedbackDesc"></div>
+      </div>
+
+      <button class="btn-main" id="nextBtn" style="display:none;" onclick="nextQuestion()">Lanjut Soal Berikutnya ➡️</button>
+    </div>
+
+    <!-- LAYAR HASIL -->
+    <div class="screen" id="resultScreen">
+      <div class="medal-card">
+        <span class="medal-icon" id="medalIcon">🥇</span>
+        <h2 id="medalTitle" style="margin: 4px 0; color: #e65100;">Medali Emas Juara Gerak Super Lincah!</h2>
+        <div class="score-big" id="finalStars">⭐ 10 / 10 Bintang</div>
+        <div id="finalPoints" style="font-weight: bold; color: #37474f;">Nilai Kamu: 100</div>
+      </div>
+
+      <div class="summary-box">
+        <b>🌟 Pesan Kakak Guru PJOK:</b><br>
+        Bergerak setiap hari membuat tubuh kita kuat, sehat, dan tidak mudah lelah. Saat bermain dan berolahraga, kita melatih keseimbangan sekaligus menjaga keselamatan diri dan teman. Teruslah bergerak aktif setiap hari agar kamu tumbuh sehat dan ceria!
+      </div>
+
+      <div>
+        <button class="btn-main" onclick="startQuiz()">Main Lagi 🔄</button>
+        <button class="btn-main btn-secondary" onclick="toggleReview()">Lihat Pembahasan 📖</button>
+      </div>
+
+      <div class="review-list" id="reviewList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const questions = [
+    {
+      category: "Bagian 1: Tebak Gerakan (1/3)",
+      emoji: "🏃‍♂️💨",
+      caption: "Kiko berlari cepat melintasi lapangan",
+      question: "Kiko berlari dari kelas ke lapangan. Ini gerak apa?",
+      options: [
+        "Gerak Lokomotor (berpindah tempat)",
+        "Gerak Non-Lokomotor (diam di tempat)",
+        "Gerak Manipulatif (memakai bola)"
+      ],
+      answer: 0,
+      explanation: "Berlari membuat Kiko berpindah tempat dari kelas ke lapangan. Gerakan berpindah tempat disebut gerak lokomotor."
+    },
+    {
+      category: "Bagian 1: Tebak Gerakan (2/3)",
+      emoji: "🙆‍♂️🤸‍♂️",
+      caption: "Dina membungkuk dan mengayun tangan di satu titik",
+      question: "Dina membungkuk dan mengayun tangan di satu tempat saja. Ini gerak apa?",
+      options: [
+        "Gerak Lokomotor",
+        "Gerak Non-Lokomotor",
+        "Gerak Manipulatif"
+      ],
+      answer: 1,
+      explanation: "Membungkuk dan mengayun dilakukan tanpa berpindah posisi. Gerakan di tempat disebut gerak non-lokomotor."
+    },
+    {
+      category: "Bagian 1: Tebak Gerakan (3/3)",
+      emoji: "⚽👟",
+      caption: "Raka menendang dan menangkap bola",
+      question: "Raka menendang dan menangkap bola bersama teman. Ini gerak apa?",
+      options: [
+        "Gerak Manipulatif",
+        "Gerak Lokomotor",
+        "Gerak Non-Lokomotor"
+      ],
+      answer: 0,
+      explanation: "Melempar, menangkap, dan menendang bola menggunakan alat benda disebut gerak manipulatif."
+    },
+    {
+      category: "Bagian 2: Benar atau Salah (1/4)",
+      emoji: "🏃 🐸 🐢",
+      caption: "Melompat, meloncat, dan merangkak maju",
+      question: "Melompat, meloncat, dan merangkak termasuk gerak lokomotor. Benar atau salah?",
+      options: [
+        "Benar, semuanya membuat tubuh berpindah tempat",
+        "Salah, itu gerakan diam di tempat saja",
+        "Salah, itu hanya gerakan menggerakkan kepala"
+      ],
+      answer: 0,
+      explanation: "Melompat, meloncat, dan merangkak membuat tubuh berpindah dari satu tempat ke tempat lain (lokomotor)."
+    },
+    {
+      category: "Bagian 2: Benar atau Salah (2/4)",
+      emoji: "🤸 🔄 🙆",
+      caption: "Memutar pinggang dan meregangkan badan di tempat",
+      question: "Memutar pinggang dan meregangkan badan membuat tubuh berpindah jauh. Benar atau salah?",
+      options: [
+        "Benar, tubuh berpindah ke ujung lapangan",
+        "Salah, itu gerak non-lokomotor yang dilakukan di tempat",
+        "Benar, itu gerak melempar bola"
+      ],
+      answer: 1,
+      explanation: "Memutar pinggang dan meregangkan badan dilakukan di satu tempat tanpa berpindah jauh (non-lokomotor)."
+    },
+    {
+      category: "Bagian 2: Benar atau Salah (3/4)",
+      emoji: "⛹️ 🦵 👟",
+      caption: "Kaki melangkah, berlari, dan menendang",
+      question: "Kaki kita membantu berjalan, berlari, dan menendang bola. Benar atau salah?",
+      options: [
+        "Salah, kaki hanya dipakai saat tidur",
+        "Salah, yang dipakai menendang adalah tangan",
+        "Benar, kaki adalah bagian tubuh penting untuk bergerak"
+      ],
+      answer: 2,
+      explanation: "Kaki yang kuat membantu kita berjalan, berlari, melompat, dan menendang bola."
+    },
+    {
+      category: "Bagian 2: Benar atau Salah (4/4)",
+      emoji: "🏃 ⚠️ 🤸",
+      caption: "Perhatikan lantai licin dan jarak dengan teman",
+      question: "Berlari kencang di lantai licin dekat meja tajam itu aman. Benar atau salah?",
+      options: [
+        "Benar, makin kencang makin seru",
+        "Salah, kita harus jaga jarak dan memilih tempat yang aman",
+        "Benar, tidak perlu melihat jalan di depan"
+      ],
+      answer: 1,
+      explanation: "Aturan keselamatan saat bergerak: pilih tempat luas yang tidak licin, jauh dari benda tajam, dan jaga jarak aman."
+    },
+    {
+      category: "Bagian 3: Ayo Praktikkan! (1/3)",
+      emoji: "🐸🦵⬇️",
+      caption: "Ayo berdiri dan tekuk kedua lututmu seperti katak!",
+      question: "Coba kamu lakukan gerakan menekuk lutut seperti katak! Gerakan menekuk lutut ini termasuk apa?",
+      options: [
+        "Gerak Non-Lokomotor (menekuk di tempat)",
+        "Gerak Manipulatif (melempar bola)",
+        "Gerak Berlari Cepat"
+      ],
+      answer: 0,
+      explanation: "Menekuk lutut di tempat melatih kekuatan otot kaki tanpa berpindah tempat, jadi termasuk gerak non-lokomotor."
+    },
+    {
+      category: "Bagian 3: Ayo Praktikkan! (2/3)",
+      emoji: "🌲🙌⬆️",
+      caption: "Angkat kedua tangan tinggi ke atas seperti pohon!",
+      question: "Berdiri tegak, lalu angkat kedua tangan ke atas dan regangkan badan seperti pohon tinggi! Ini gerak apa?",
+      options: [
+        "Gerak merangkak di lantai",
+        "Gerak Meregang (Non-Lokomotor)",
+        "Gerak menangkap bola"
+      ],
+      answer: 1,
+      explanation: "Meregangkan tangan dan badan ke atas membuat otot tidak kaku dan dilakukan di tempat (non-lokomotor)."
+    },
+    {
+      category: "Bagian 3: Ayo Praktikkan! (3/3)",
+      emoji: "🚶‍♂️➡️💪",
+      caption: "Langkahkan kakimu 3 langkah ke depan sambil mengayun tangan!",
+      question: "Berjalan pelan tiga langkah ke depan lalu ayunkan tanganmu! Gerak apa yang baru kamu lakukan?",
+      options: [
+        "Gerak melempar dan menangkap bola",
+        "Gerak merangkak seperti bayi",
+        "Gabungan berjalan (lokomotor) dan mengayun (non-lokomotor)"
+      ],
+      answer: 2,
+      explanation: "Melangkah maju berpindah tempat adalah lokomotor, sedangkan mengayunkan lengan adalah non-lokomotor."
+    }
+  ];
+
+  let currentIdx = 0;
+  let stars = 0;
+  let userAnswers = [];
+  let soundEnabled = true;
+
+  const soundBtn = document.getElementById("soundBtn");
+  soundBtn.addEventListener("click", () => {
+    soundEnabled = !soundEnabled;
+    soundBtn.textContent = soundEnabled ? "🔊" : "🔇";
+  });
+
+  function playTone(type) {
+    if (!soundEnabled) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === "correct") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, ctx.currentTime);
+        osc.frequency.setValueAtTime(659.25, ctx.currentTime + 0.1);
+        osc.frequency.setValueAtTime(783.99, ctx.currentTime + 0.2);
+        gain.gain.setValueAtTime(0.2, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.45);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.45);
+      } else if (type === "wrong") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(300, ctx.currentTime);
+        osc.frequency.setValueAtTime(220, ctx.currentTime + 0.15);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + 0.35);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.35);
+      } else if (type === "win") {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "triangle";
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.setValueAtTime(n, ctx.currentTime + i * 0.12);
+          g.gain.setValueAtTime(0.2, ctx.currentTime + i * 0.12);
+          g.gain.exponentialRampToValueAtTime(0.01, ctx.currentTime + i * 0.12 + 0.3);
+          o.start(ctx.currentTime + i * 0.12);
+          o.stop(ctx.currentTime + i * 0.12 + 0.3);
+        });
+      }
+    } catch (e) {}
+  }
+
+  function showScreen(id) {
+    document.querySelectorAll(".screen").forEach(s => s.classList.remove("active"));
+    document.getElementById(id).classList.add("active");
+  }
+
+  function startQuiz() {
+    currentIdx = 0;
+    stars = 0;
+    userAnswers = [];
+    document.getElementById("statusBar").style.display = "flex";
+    document.getElementById("reviewList").style.display = "none";
+    showScreen("quizScreen");
+    renderQuestion();
+  }
+
+  function renderQuestion() {
+    const q = questions[currentIdx];
+    document.getElementById("qCounter").textContent = `Soal ${currentIdx + 1}/${questions.length}`;
+    document.getElementById("starCounter").textContent = `⭐ ${stars}`;
+    document.getElementById("progressFill").style.width = `${(currentIdx / questions.length) * 100}%`;
+
+    document.getElementById("categoryBadge").textContent = q.category;
+    document.getElementById("questionEmoji").textContent = q.emoji;
+    document.getElementById("moveCaption").textContent = q.caption;
+    document.getElementById("questionText").textContent = q.question;
+
+    const feedbackBox = document.getElementById("feedbackBox");
+    feedbackBox.className = "feedback-box";
+    document.getElementById("nextBtn").style.display = "none";
+
+    const optionsContainer = document.getElementById("optionsContainer");
+    optionsContainer.innerHTML = "";
+
+    const letters = ["A", "B", "C"];
+    q.options.forEach((opt, idx) => {
+      const btn = document.createElement("button");
+      btn.className = "option-btn";
+      btn.innerHTML = `<span class="option-letter">${letters[idx]}</span><span>${opt}</span>`;
+      btn.onclick = () => selectAnswer(idx);
+      optionsContainer.appendChild(btn);
+    });
+  }
+
+  function selectAnswer(selectedIdx) {
+    const q = questions[currentIdx];
+    const buttons = document.querySelectorAll(".option-btn");
+    buttons.forEach(b => (b.disabled = true));
+
+    const isCorrect = selectedIdx === q.answer;
+    userAnswers.push({ selectedIdx, isCorrect });
+
+    buttons[q.answer].classList.add("correct");
+    if (!isCorrect) {
+      buttons[selectedIdx].classList.add("wrong");
+    }
+
+    const feedbackBox = document.getElementById("feedbackBox");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackDesc = document.getElementById("feedbackDesc");
+
+    if (isCorrect) {
+      stars++;
+      document.getElementById("starCounter").textContent = `⭐ ${stars}`;
+      feedbackBox.className = "feedback-box show is-correct";
+      feedbackTitle.textContent = "Wah hebat! Kamu lincah sekali! ⭐";
+      feedbackDesc.textContent = q.explanation;
+      playTone("correct");
+    } else {
+      feedbackBox.className = "feedback-box show is-wrong";
+      feedbackTitle.textContent = "Hampir tepat! Yuk belajar bersama 💡";
+      feedbackDesc.textContent = q.explanation;
+      playTone("wrong");
+    }
+
+    const nextBtn = document.getElementById("nextBtn");
+    nextBtn.textContent = currentIdx === questions.length - 1 ? "Lihat Medali Juara 🏆" : "Lanjut Soal Berikutnya ➡️";
+    nextBtn.style.display = "inline-block";
+  }
+
+  function nextQuestion() {
+    currentIdx++;
+    if (currentIdx < questions.length) {
+      renderQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    document.getElementById("progressFill").style.width = "100%";
+    document.getElementById("statusBar").style.display = "none";
+    showScreen("resultScreen");
+
+    const scoreValue = stars * 10;
+    document.getElementById("finalStars").textContent = `⭐ ${stars} / ${questions.length} Bintang`;
+    document.getElementById("finalPoints").textContent = `Nilai Kamu: ${scoreValue}`;
+
+    const medalIcon = document.getElementById("medalIcon");
+    const medalTitle = document.getElementById("medalTitle");
+
+    if (stars >= 8) {
+      medalIcon.textContent = "🥇";
+      medalTitle.textContent = "Medali Emas Juara Gerak Super Lincah!";
+    } else if (stars >= 5) {
+      medalIcon.textContent = "🥈";
+      medalTitle.textContent = "Medali Perak Penjelajah Gerak Hebat!";
+    } else {
+      medalIcon.textContent = "🥉";
+      medalTitle.textContent = "Medali Perunggu Anak Ceria Penuh Semangat!";
+    }
+
+    playTone("win");
+    launchConfetti();
+    buildReview();
+  }
+
+  function buildReview() {
+    const list = document.getElementById("reviewList");
+    const letters = ["A", "B", "C"];
+    list.innerHTML = "<h3 style='text-align:center;'>📖 Rangkuman Jawabanmu</h3>";
+
+    questions.forEach((q, i) => {
+      const ua = userAnswers[i];
+      const status = ua.isCorrect ? "✅ Benar (+1 ⭐)" : "❌ Kurang Tepat";
+      const item = document.createElement("div");
+      item.className = "review-item";
+      item.innerHTML = `
+        <b>Soal ${i + 1}:</b> ${q.question}<br>
+        <b>Status:</b> ${status}<br>
+        <b>Jawaban Benar:</b> ${letters[q.answer]}. ${q.options[q.answer]}<br>
+        <span style="color:#455a64;"><i>${q.explanation}</i></span>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function toggleReview() {
+    const list = document.getElementById("reviewList");
+    list.style.display = list.style.display === "block" ? "none" : "block";
+  }
+
+  function launchConfetti() {
+    const canvas = document.getElementById("confetti-canvas");
+    const ctx = canvas.getContext("2d");
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+
+    const pieces = Array.from({ length: 85 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height - canvas.height,
+      r: Math.random() * 7 + 4,
+      d: Math.random() * 4 + 2,
+      color: ["#ff6f00", "#ffd54f", "#26a69a", "#42a5f5", "#ec407a"][Math.floor(Math.random() * 5)]
+    }));
+
+    let frame = 0;
+    function draw() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      pieces.forEach(p => {
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fillStyle = p.color;
+        ctx.fill();
+        p.y += p.d;
+        p.x += Math.sin(frame * 0.05) * 1.5;
+      });
+      frame++;
+      if (frame < 160) {
+        requestAnimationFrame(draw);
+      } else {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+      }
+    }
+    draw();
+  }
+</script>
+
+</body>
+</html>
